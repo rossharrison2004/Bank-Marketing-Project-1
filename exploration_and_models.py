@@ -10,9 +10,7 @@ import plotly.figure_factory as ff
 import plotly.graph_objects as go
 import numpy as np
 
-# -------------------------------
 # LOGISTIC REGRESSION
-# -------------------------------
 def train_logistic(df, return_metrics=False, return_preds=False):
     df_processed = preprocess(df)
     X = df_processed.drop("y", axis=1)
@@ -46,9 +44,7 @@ def train_logistic(df, return_metrics=False, return_preds=False):
     
     return results
 
-# -------------------------------
 # DECISION TREE
-# -------------------------------
 def train_tree(df, max_depth=5, min_samples_split=2, return_metrics=False, return_preds=False):
     df_processed = preprocess(df)
     X = df_processed.drop("y", axis=1)
@@ -82,9 +78,7 @@ def train_tree(df, max_depth=5, min_samples_split=2, return_metrics=False, retur
     
     return results
 
-# -------------------------------
 # LOGISTIC REGRESSION FEATURE IMPORTANCE
-# -------------------------------
 def logistic_feature_importance(df):
     """
     Returns a Plotly bar chart of logistic regression coefficients
@@ -93,17 +87,14 @@ def logistic_feature_importance(df):
     X = df_processed.drop("y", axis=1)
     y = df_processed["y"]
 
-    # Train Logistic Regression
     model = LogisticRegression(max_iter=1000)
     model.fit(X, y)
 
-    # Get coefficients
     coef = pd.DataFrame({
         "feature": X.columns,
         "coefficient": model.coef_[0]
     }).sort_values(by="coefficient", ascending=True)
 
-    # Plotly bar chart
     colors = ['#B91C1C' if c < 0 else '#F97316' for c in coef['coefficient']]
     fig = go.Figure(
         go.Bar(
@@ -121,9 +112,7 @@ def logistic_feature_importance(df):
 
     return fig
 
-# -------------------------------
 # INTERACTIVE DECISION TREE VISUALIZATION
-# -------------------------------
 def decision_tree_visual(df, max_depth=5, min_samples_split=2):
     """
     Returns:
@@ -134,7 +123,6 @@ def decision_tree_visual(df, max_depth=5, min_samples_split=2):
     X = df_processed.drop("y", axis=1)
     y = df_processed["y"]
 
-    # Train Decision Tree
     model = tree.DecisionTreeClassifier(
         max_depth=max_depth, 
         min_samples_split=min_samples_split,
@@ -142,7 +130,6 @@ def decision_tree_visual(df, max_depth=5, min_samples_split=2):
     )
     model.fit(X, y)
 
-    # ---- Feature Importance (Plotly Bar Chart) ----
     feat_importance = pd.DataFrame({
         'feature': X.columns,
         'importance': model.feature_importances_
@@ -162,7 +149,6 @@ def decision_tree_visual(df, max_depth=5, min_samples_split=2):
         template="plotly_white"
     )
 
-    # ---- Decision Tree Plot (Matplotlib) ----
     fig_tree, ax = plt.subplots(figsize=(20, 10))
     tree.plot_tree(
         model, 
@@ -175,25 +161,20 @@ def decision_tree_visual(df, max_depth=5, min_samples_split=2):
 
     return fig_tree, fig_feat
 
-# -------------------------------
 # DATA VISUALIZATIONS
-# -------------------------------
 def generate_visuals(df):
     visuals = {}
 
-    # Target distribution
     fig, ax = plt.subplots()
     sns.countplot(x="y", data=df, ax=ax)
     ax.set_title("Target Variable Distribution")
     visuals["Target Distribution"] = fig
 
-    # Age distribution
     fig, ax = plt.subplots()
     sns.histplot(df["age"], bins=20, kde=True, color="skyblue", ax=ax)
     ax.set_title("Age Distribution")
     visuals["Age Distribution"] = fig
 
-    # Job vs Target
     fig, ax = plt.subplots(figsize=(8,4))
     sns.countplot(x="job", hue="y", data=df, ax=ax)
     plt.xticks(rotation=45)
@@ -202,15 +183,11 @@ def generate_visuals(df):
 
     return visuals
 
-# -------------------------------
 # PREPROCESSING
-# -------------------------------
 def preprocess(df):
     df = df.copy()
-    # Convert target to binary
     df["y"] = df["y"].map({"yes":1, "no":0})
 
-    # Convert categorical variables to dummies
     categorical_cols = df.select_dtypes(include="object").columns
     categorical_cols = [col for col in categorical_cols if col != "y"]
     df = pd.get_dummies(df, columns=categorical_cols, drop_first=True)
